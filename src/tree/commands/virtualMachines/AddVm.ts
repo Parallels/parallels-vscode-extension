@@ -1,20 +1,20 @@
-import {NewVirtualMachineRequiredVariables} from "../../../models/parallels/NewVirtualMachineRequiredVariables";
+import { NewVirtualMachineRequiredVariables } from "../../../models/parallels/NewVirtualMachineRequiredVariables";
 import * as vscode from "vscode";
 import * as path from "path";
 
-import {VirtualMachineProvider} from "../../virtualMachinesProvider/virtualMachineProvider";
-import {VirtualMachineTreeItem} from "../../treeItems/virtualMachineTreeItem";
-import {CommandsFlags, TelemetryEventIds} from "../../../constants/flags";
-import {generateHtml} from "../../../views/header.html";
-import {CreateMachineService} from "../../../services/createMachineService";
-import {ParallelsDesktopService} from "../../../services/parallelsDesktopService";
-import {NewVirtualMachineRequest} from "../../../models/parallels/NewVirtualMachineRequest";
-import {LogService} from "../../../services/logService";
-import {Provider} from "../../../ioc/provider";
-import {VirtualMachineCommand} from "../BaseCommand";
-import {PackerService} from "../../../services/packerService";
-import {TELEMETRY_VM} from "../../../telemetry/operations";
-import {ShowErrorMessage} from "../../../helpers/error";
+import { VirtualMachineProvider } from "../../virtualMachinesProvider/virtualMachineProvider";
+import { VirtualMachineTreeItem } from "../../treeItems/virtualMachineTreeItem";
+import { CommandsFlags, TelemetryEventIds } from "../../../constants/flags";
+import { generateHtml } from "../../../views/header.html";
+import { CreateMachineService } from "../../../services/createMachineService";
+import { ParallelsDesktopService } from "../../../services/parallelsDesktopService";
+import { NewVirtualMachineRequest } from "../../../models/parallels/NewVirtualMachineRequest";
+import { LogService } from "../../../services/logService";
+import { Provider } from "../../../ioc/provider";
+import { VirtualMachineCommand } from "../BaseCommand";
+import { PackerService } from "../../../services/packerService";
+import { TELEMETRY_VM } from "../../../telemetry/operations";
+import { ShowErrorMessage } from "../../../helpers/error";
 
 const registerAddVmCommand = (context: vscode.ExtensionContext, provider: VirtualMachineProvider) => {
   context.subscriptions.push(
@@ -62,16 +62,16 @@ const registerAddVmCommand = (context: vscode.ExtensionContext, provider: Virtua
           case "setFlag": {
             const cmd = JSON.parse(message.text);
             vscode.window.showInformationMessage(message.text);
-            panel.webview.postMessage({command: "updateFlag", text: cmd.value});
+            panel.webview.postMessage({ command: "updateFlag", text: cmd.value });
             return;
           }
           case "vmNameChange": {
             const config = Provider.getConfiguration();
             const exists = config.allMachines.find(m => m.Name === message.text);
             if (exists) {
-              panel.webview.postMessage({command: "vmNameExists", text: "true"});
+              panel.webview.postMessage({ command: "vmNameExists", text: "true" });
             } else {
-              panel.webview.postMessage({command: "vmNameExists", text: "false"});
+              panel.webview.postMessage({ command: "vmNameExists", text: "false" });
             }
             break;
           }
@@ -146,14 +146,22 @@ const registerAddVmCommand = (context: vscode.ExtensionContext, provider: Virtua
                       telemetry.sendOperationEvent(TELEMETRY_VM, `FAILED_TO_CREATE_${TELEMETRY_OPERATION}`);
                       LogService.sendTelemetryEvent(TelemetryEventIds.AddNewMachineFailed);
                       LogService.error(`Error creating VM: ${err}`, "AddVmCommand", true);
-                      ShowErrorMessage(TELEMETRY_VM, `Error creating VM: ${err}`);
+                      ShowErrorMessage(TELEMETRY_VM,
+                        `Error creating VM: ${err}`,
+                        false,
+                        (err as Error & { outputChannel?: vscode.OutputChannel }).outputChannel
+                      );
                     }
                   )
                   .catch(err => {
                     telemetry.sendOperationEvent(TELEMETRY_VM, `FAILED_TO_CREATE_${TELEMETRY_OPERATION}`);
                     LogService.sendTelemetryEvent(TelemetryEventIds.AddNewMachineFailed);
                     LogService.error(`Error creating VM: ${err}`, "AddVmCommand", true);
-                    ShowErrorMessage(TELEMETRY_VM, `Error creating VM: ${err}`);
+                    ShowErrorMessage(TELEMETRY_VM,
+                      `Error creating VM: ${err}`,
+                      false,
+                      (err as Error & { outputChannel?: vscode.OutputChannel }).outputChannel
+                    );
                   });
                 return;
               }
