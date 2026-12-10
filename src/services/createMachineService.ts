@@ -1,23 +1,23 @@
 import * as vscode from "vscode";
-import {OperatingSystem} from "../models/parallels/operatingSystem";
+import { OperatingSystem } from "../models/parallels/operatingSystem";
 import * as path from "path";
 import * as fs from "fs";
-import {ParallelsDesktopService} from "./parallelsDesktopService";
-import {getDownloadFolder, getPackerTemplateFolder, getVagrantBoxFolder} from "../helpers/helpers";
-import {CommandsFlags, getVmType} from "../constants/flags";
-import {PackerService} from "./packerService";
-import {VagrantService} from "./vagrantService";
-import {OperatingSystemsData} from "../models/parallels/OperatingSystemsData";
-import {OperatingSystemImage} from "../models/parallels/OperatingSystemImage";
-import {NewVirtualMachineRequest} from "../models/parallels/NewVirtualMachineRequest";
-import {NewVirtualMachineSpecs} from "../models/parallels/NewVirtualMachineSpecs";
-import {HelperService} from "./helperService";
-import {PackerVirtualMachineConfig} from "../models/packer/PackerVirtualMachineConfig";
-import {Provider} from "../ioc/provider";
-import {LogService} from "./logService";
+import { ParallelsDesktopService } from "./parallelsDesktopService";
+import { getDownloadFolder, getPackerTemplateFolder, getVagrantBoxFolder } from "../helpers/helpers";
+import { CommandsFlags, getVmType } from "../constants/flags";
+import { PackerService } from "./packerService";
+import { VagrantService } from "./vagrantService";
+import { OperatingSystemsData } from "../models/parallels/OperatingSystemsData";
+import { OperatingSystemImage } from "../models/parallels/OperatingSystemImage";
+import { NewVirtualMachineRequest } from "../models/parallels/NewVirtualMachineRequest";
+import { NewVirtualMachineSpecs } from "../models/parallels/NewVirtualMachineSpecs";
+import { HelperService } from "./helperService";
+import { PackerVirtualMachineConfig } from "../models/packer/PackerVirtualMachineConfig";
+import { Provider } from "../ioc/provider";
+import { LogService } from "./logService";
 
 export class CreateMachineService {
-  constructor(private context: vscode.ExtensionContext) {}
+  constructor(private context: vscode.ExtensionContext) { }
 
   get(): Promise<OperatingSystem[]> {
     return new Promise<OperatingSystem[]>(async (resolve, reject) => {
@@ -461,7 +461,7 @@ export class CreateMachineService {
               `Machine ${request.name} packer output folder ${outputFolder} already exists and contains files, please remove it and try again`
             );
           } else {
-            fs.rmSync(outputFolder, {recursive: true, force: true});
+            fs.rmSync(outputFolder, { recursive: true, force: true });
           }
         }
 
@@ -544,19 +544,17 @@ export class CreateMachineService {
               // Registering our new VM if we are not generating a Vagrant box
               if (!machineConfig.generateVagrantBox) {
                 // Moving the VM from the packer folder to the VMs folder
-                const originalVmFile = `${machineConfig.outputFolder}/${request.name}.${
-                  machineConfig.base === "macos" ? "macvm" : "pvm"
-                }`;
-                const newVmFile = `${config.vmHome}/${request.name}.${
-                  machineConfig.base === "macos" ? "macvm" : "pvm"
-                }`;
+                const originalVmFile = `${machineConfig.outputFolder}/${request.name}.${machineConfig.base === "macos" ? "macvm" : "pvm"
+                  }`;
+                const newVmFile = `${config.vmHome}/${request.name}.${machineConfig.base === "macos" ? "macvm" : "pvm"
+                  }`;
                 // Moving the vm to the right folder
                 if (fs.existsSync(originalVmFile)) {
                   fs.renameSync(originalVmFile, newVmFile);
                 }
                 // Removing the output folder
                 if (fs.existsSync(machineConfig.outputFolder)) {
-                  fs.rmSync(machineConfig.outputFolder, {recursive: true});
+                  fs.rmSync(machineConfig.outputFolder, { recursive: true });
                 }
                 if (!fs.existsSync(newVmFile)) {
                   return reject("Error moving VM");
@@ -613,7 +611,7 @@ export class CreateMachineService {
                       }
 
                       if (fs.existsSync(outputFolder)) {
-                        fs.rmSync(outputFolder, {recursive: true});
+                        fs.rmSync(outputFolder, { recursive: true });
                       }
 
                       vscode.commands.executeCommand(CommandsFlags.vagrantProviderRefresh);

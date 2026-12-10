@@ -2,17 +2,17 @@ import * as vscode from "vscode";
 import * as cp from "child_process";
 import * as fs from "fs";
 import * as path from "path";
-import {Constants, FLAG_PACKER_PATH, FLAG_PACKER_RECIPES_CACHED, FLAG_PACKER_VERSION} from "../constants/flags";
-import {Provider} from "../ioc/provider";
-import {VirtualMachineAddon} from "../models/parallels/VirtualMachineAddon";
-import {PackerVirtualMachineConfig} from "../models/packer/PackerVirtualMachineConfig";
-import {LogService} from "./logService";
-import {getPackerTemplateFolder} from "../helpers/helpers";
-import {GitService} from "./gitService";
-import {TELEMETRY_INSTALL_PACKER} from "../telemetry/operations";
+import { Constants, FLAG_PACKER_PATH, FLAG_PACKER_RECIPES_CACHED, FLAG_PACKER_VERSION } from "../constants/flags";
+import { Provider } from "../ioc/provider";
+import { VirtualMachineAddon } from "../models/parallels/VirtualMachineAddon";
+import { PackerVirtualMachineConfig } from "../models/packer/PackerVirtualMachineConfig";
+import { LogService } from "./logService";
+import { getPackerTemplateFolder } from "../helpers/helpers";
+import { GitService } from "./gitService";
+import { TELEMETRY_INSTALL_PACKER } from "../telemetry/operations";
 
 export class PackerService {
-  constructor(private context: vscode.ExtensionContext) {}
+  constructor(private context: vscode.ExtensionContext) { }
 
   static isInstalled(): Promise<boolean> {
     return new Promise(resolve => {
@@ -86,7 +86,7 @@ export class PackerService {
           cancellable: false
         },
         async (progress, token) => {
-          progress.report({message: "Installing Packer..."});
+          progress.report({ message: "Installing Packer..." });
           const result = await new Promise(async (resolve, reject) => {
             const brew = cp.spawn("brew", ["tap", "hashicorp/tap"]);
             brew.stdout.on("data", data => {
@@ -124,14 +124,14 @@ export class PackerService {
           });
           if (!result) {
             telemetry.sendErrorEvent(TELEMETRY_INSTALL_PACKER, "Failed to install Packer");
-            progress.report({message: "Failed to install Packer, see logs for more details"});
+            progress.report({ message: "Failed to install Packer, see logs for more details" });
             vscode.window.showErrorMessage("Failed to install Packer, see logs for more details");
             return resolve(false);
           } else {
             telemetry.sendOperationEvent(TELEMETRY_INSTALL_PACKER, "success", {
               description: "Packer was installed successfully"
             });
-            progress.report({message: "Packer was installed successfully"});
+            progress.report({ message: "Packer was installed successfully" });
             vscode.window.showInformationMessage("Packer was installed successfully");
             return resolve(true);
           }
@@ -248,9 +248,8 @@ export class PackerService {
         result = "{\n";
       }
       Object.keys(variable).forEach((k, i) => {
-        result += `${indentStr}${k} = ${this.generateObjectVar(variable[k], indent + 2)}${
-          i < Object.keys(variable).length - 1 ? "" : ""
-        }\n`;
+        result += `${indentStr}${k} = ${this.generateObjectVar(variable[k], indent + 2)}${i < Object.keys(variable).length - 1 ? "" : ""
+          }\n`;
       });
       if (indent === 0) {
         result += "";
@@ -334,7 +333,7 @@ export class PackerService {
         if (fs.existsSync(machine.outputFolder)) {
           if (machine.forceBuild) {
             LogService.info(`Removing existing output folder ${machine.outputFolder}`, "PackerService");
-            fs.rmSync(machine.outputFolder, {recursive: true, force: true});
+            fs.rmSync(machine.outputFolder, { recursive: true, force: true });
           } else {
             LogService.error(`Output folder ${machine.outputFolder} already exists`, "PackerService");
             return reject(`Output folder ${machine.outputFolder} already exists`);
@@ -394,16 +393,28 @@ export class PackerService {
           cwd: machine.packerScriptFolder,
           shell: true
         });
+        let buildLogs = "";
+
         packer.stdout.on("data", data => {
-          LogService.info(data.toString(), "PackerService");
+          buildLogs += data.toString();
         });
+
         packer.stderr.on("data", data => {
-          LogService.error(data.toString(), "PackerService");
+          buildLogs += data.toString();
         });
         packer.on("close", code => {
           if (code !== 0) {
+            const errorChannel = vscode.window.createOutputChannel(
+              `VM Creation Logs - ${machine.name}`
+            );
+
+            errorChannel.appendLine(buildLogs);
+            errorChannel.appendLine(`Packer build exited with code ${code}`);
+
             LogService.error(`Packer build exited with code ${code}`, "PackerService");
-            return reject(`Packer build exited with code ${code}, please check logs`);
+            const error = new Error(`Packer build exited with code ${code}, please check logs`);
+            (error as Error & { outputChannel?: vscode.OutputChannel }).outputChannel = errorChannel;
+            return reject(error);
           }
           LogService.info(`Machine ${machine.name} created on ${machine.outputFolder}`, "PackerService");
           return resolve(true);
