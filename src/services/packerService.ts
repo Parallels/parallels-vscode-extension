@@ -394,16 +394,26 @@ export class PackerService {
           cwd: machine.packerScriptFolder,
           shell: true
         });
+        let buildLogs = "";
+
         packer.stdout.on("data", data => {
-          LogService.info(data.toString(), "PackerService");
+          buildLogs += data.toString();
         });
+
         packer.stderr.on("data", data => {
-          LogService.error(data.toString(), "PackerService");
+          buildLogs += data.toString();
         });
         packer.on("close", code => {
           if (code !== 0) {
+            const errorChannel = vscode.window.createOutputChannel(`VM Creation Logs - ${machine.name}`);
+
+            errorChannel.appendLine(buildLogs);
+            errorChannel.appendLine(`Packer build exited with code ${code}`);
+
             LogService.error(`Packer build exited with code ${code}`, "PackerService");
-            return reject(`Packer build exited with code ${code}, please check logs`);
+            const error = new Error(`Packer build exited with code ${code}, please check logs`);
+            (error as Error & {outputChannel?: vscode.OutputChannel}).outputChannel = errorChannel;
+            return reject(error);
           }
           LogService.info(`Machine ${machine.name} created on ${machine.outputFolder}`, "PackerService");
           return resolve(true);

@@ -146,14 +146,24 @@ const registerAddVmCommand = (context: vscode.ExtensionContext, provider: Virtua
                       telemetry.sendOperationEvent(TELEMETRY_VM, `FAILED_TO_CREATE_${TELEMETRY_OPERATION}`);
                       LogService.sendTelemetryEvent(TelemetryEventIds.AddNewMachineFailed);
                       LogService.error(`Error creating VM: ${err}`, "AddVmCommand", true);
-                      ShowErrorMessage(TELEMETRY_VM, `Error creating VM: ${err}`);
+                      ShowErrorMessage(
+                        TELEMETRY_VM,
+                        `Error creating VM: ${err}`,
+                        false,
+                        (err as Error & {outputChannel?: vscode.OutputChannel}).outputChannel
+                      );
                     }
                   )
                   .catch(err => {
                     telemetry.sendOperationEvent(TELEMETRY_VM, `FAILED_TO_CREATE_${TELEMETRY_OPERATION}`);
                     LogService.sendTelemetryEvent(TelemetryEventIds.AddNewMachineFailed);
                     LogService.error(`Error creating VM: ${err}`, "AddVmCommand", true);
-                    ShowErrorMessage(TELEMETRY_VM, `Error creating VM: ${err}`);
+                    ShowErrorMessage(
+                      TELEMETRY_VM,
+                      `Error creating VM: ${err}`,
+                      false,
+                      (err as Error & {outputChannel?: vscode.OutputChannel}).outputChannel
+                    );
                   });
                 return;
               }
